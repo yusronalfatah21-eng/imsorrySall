@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Salwa</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.152.2/build/three.module.js",
+        "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.152.2/examples/jsm/controls/OrbitControls.js",
+        "three/examples/jsm/loaders/FontLoader.js": "https://unpkg.com/three@0.152.2/examples/jsm/loaders/FontLoader.js",
+        "three/examples/jsm/geometries/TextGeometry.js": "https://unpkg.com/three@0.152.2/examples/jsm/geometries/TextGeometry.js"
+      }
+    }
+  </script>
+  <style>
+    #player { display: none; }
+    #musicButton { display: none; }
+
+    /* TAP TO START OVERLAY */
+    #tap-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #0a0015 0%, #000000 100%);
+      cursor: pointer;
+    }
+    #tap-overlay .tap-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,180,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: tapPulse 2s ease-in-out infinite;
+    }
+    #tap-overlay .tap-ring::before {
+      content: '';
+      position: absolute;
+      inset: -15px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,180,255,0.15);
+      animation: tapPulse 2s ease-in-out infinite 0.3s;
+    }
+    #tap-overlay .tap-ring::after {
+      content: '';
+      position: absolute;
+      inset: -30px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,180,255,0.07);
+      animation: tapPulse 2s ease-in-out infinite 0.6s;
+    }
+    #tap-overlay .tap-icon {
+      font-size: 3rem;
+      animation: tapBounce 1.5s ease-in-out infinite;
+    }
+    #tap-overlay .tap-label {
+      margin-top: 2rem;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      color: rgba(180,220,255,0.8);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+    #tap-overlay .tap-sub {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      color: rgba(150,200,255,0.4);
+      letter-spacing: 0.15em;
+    }
+    @keyframes tapPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes tapBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    #tap-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TAP TO START -->
+  <div id="tap-overlay">
+    <div class="tap-ring">
+      <span class="tap-icon">✦</span>
+    </div>
+    <p class="tap-label">Tap untuk membuka</p>
+    <p class="tap-sub">ada sesuatu untukmu</p>
+  </div>
+
+  <div id="container"></div>
+
+  <div id="landscape-warning">
+    <div class="warning-content">
+      <div class="rotate-icon"></div>
+      <h1>Stellar Bloom</h1>
+      <h1>Tinh Cầu</h1>
+      <div class="stars-bg"></div>
+    </div>
+  </div>
+
+  <div id="dark-overlay"></div>
+  <div id="info"></div>
+<h1 style="position: fixed; bottom: 10px; right: 10px; font-size: 18px; font-family: Arial, sans-serif; color: white; background: rgba(0, 0, 0, 0.4); padding: 6px 12px; border-radius: 8px; z-index: 9999;">
+  Untuk Salwa, dari aku
+</h1>
+  <button id="musicButton" style="display:none">Mainkan Musik untuk Salwa 🎵</button>
+  <div id="player"></div>
+  <!-- Audio MP3 -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Setup audio
+    const bgMusic = document.getElementById('bg-music');
+    bgMusic.volume = 0.85;
+    window._bgAudio = bgMusic;
+
+    // Tap overlay handler
+    const tapOverlay = document.getElementById('tap-overlay');
+    tapOverlay.addEventListener('click', function() {
+      tapOverlay.classList.add('hidden');
+      setTimeout(() => { tapOverlay.remove(); }, 900);
+
+      // Play MP3 - works karena triggered dari user interaction
+      bgMusic.play().catch(e => console.log('audio error:', e));
+
+      // Simulate click ke tengah canvas untuk trigger intro
+      setTimeout(() => {
+        const canvas = document.querySelector('canvas');
+        if (canvas) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          canvas.dispatchEvent(new MouseEvent('click', {
+            bubbles: true, cancelable: true,
+            clientX: cx, clientY: cy
+          }));
+        }
+      }, 400);
+    });
+  </script>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
